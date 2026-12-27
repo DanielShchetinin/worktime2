@@ -9,9 +9,17 @@ const LOOK = {
   day: ["6b9acb", "8db4de", "c3d1df", "fff3dc", 0, 0],
   sunset: ["505d7d", "99696f", "fc9a54", "ffa552", 0.22, 1],
 };
-Object.keys(LOOK).forEach((k) => {
-  LOOK[k] = LOOK[k].map((v) => (typeof v === "string" ? rgb(v) : v));
-});
+// the same view under rain clouds: sky top, sky middle, horizon
+const GREY = {
+  night: ["2f303a", "35343a", "4b4848"],
+  dusk: ["49627e", "58718f", "5a6175"],
+  morning: ["d1d6e0", "d0d3db", "b8bdc4"],
+  day: ["d1d6e0", "d0d3db", "b8bdc4"],
+  sunset: ["566f8b", "667f9d", "6c7083"],
+};
+[LOOK, GREY].forEach((set) => Object.keys(set).forEach((k) => {
+  set[k] = set[k].map((v) => (typeof v === "string" ? rgb(v) : v));
+}));
 
 const KEYS = [
   [0, "night"], [5, "night"], [6, "dusk"], [6.85, "morning"], [8.7, "morning"], [10.2, "day"], [14.8, "day"],
@@ -43,10 +51,33 @@ export function lightAt(hour) {
   };
 }
 
+// The photographs above belong to a winter day with sunrise at 6:38 and sunset at 16:42. In another season, or another city,
+// the clock is stretched so that the sun of the scene rises and sets with the real one.
+const RISE = 6.63;
+const SET = 16.7;
+export const skyHour = (hour, { rise, set } = {}) => {
+  if (!(rise > 0 && set > rise && set < 24)) return hour;
+  if (hour < rise) return (hour / rise) * RISE;
+  if (hour < set) return RISE + ((hour - rise) / (set - rise)) * (SET - RISE);
+  return SET + ((hour - set) / (24 - set)) * (24 - SET);
+};
+
+const CLEAR = { cloud: 0, rain: 0, snow: 0, fog: 0, storm: false, wind: 0 };
+
+const withAir = (sky, air) => {
+  const { a, b, t } = sky;
+  const cover = air.cloud ** 1.5; // thin clouds leave the sky its colour
+  const under = (i, c) => mix(c, mix(GREY[a][i], GREY[b][i], t), cover);
+  // clouds are light enough under dark text; under white text they need some shade
+  const lift = sky.dark ? sky.lift - 0.3 * cover * (1 - sky.night * 0.5) : sky.lift * (1 - 0.75 * cover);
+  return { ...sky, air, lift, top: under(0, sky.top), mid: under(1, sky.mid), low: under(2, sky.low) };
+};
+
 // "auto" follows the clock; a fixed theme keeps the scene in the matching half of the day.
-export function skyFor(mode, hour = hourOf()) {
-  const sky = lightAt(hour);
-  if (mode === "light" && sky.dark) return lightAt(12);
-  if (mode === "dark" && !sky.dark) return lightAt(18);
-  return sky;
+// `air` is the weather and the hours of sunrise and sunset, see airOf in lib/weather.js; without it the sky is clear.
+export function skyFor(mode, hour = hourOf(), air = null) {
+  let sky = lightAt(skyHour(hour, air || undefined));
+  if (mode === "light" && sky.dark) sky = lightAt(12);
+  if (mode === "dark" && !sky.dark) sky = lightAt(18);
+  return withAir(sky, { ...CLEAR, ...air });
 }

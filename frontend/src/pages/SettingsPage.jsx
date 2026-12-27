@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, LogOut, Save } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,6 +13,7 @@ import { useAuth } from "@/context/AuthContext";
 import { WD_SHORT, KIND_LABELS, HOLIDAY_KIND, dateShort } from "@/lib/format";
 import { GlassCard, Label, Spinner } from "@/components/Glass";
 import { HolidayDialog } from "@/components/HolidayDialog";
+import { WeatherDialog } from "@/components/WeatherDialog";
 import { PhoneSettings } from "@/components/PhoneSettings";
 
 const PREVIEW = {
@@ -99,7 +100,19 @@ export default function SettingsPage() {
   const [f, setF] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (data) setF(data); }, [data]);
+  const [weatherOpen, setWeatherOpen] = useState(false);
+  const seen = useRef(null);
+
+  // The city is saved at once from its own window, so it is not part of this form and does not reset it.
+  useEffect(() => {
+    if (!data) return;
+    const form = { ...data };
+    delete form.city;
+    const mark = JSON.stringify(form);
+    if (seen.current === mark) return;
+    seen.current = mark;
+    setF(form);
+  }, [data]);
   if (!f) return <Spinner />;
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   const setType = (key, patch) => set("day_types", f.day_types.map((t) => (t.key === key ? { ...t, ...patch } : t)));
@@ -208,6 +221,11 @@ export default function SettingsPage() {
                 <div className="font-semibold px-2">{label}</div>
               </button>
             ))}
+            <GlassCard className="p-6 sm:col-span-3 flex items-center justify-between gap-4">
+              <div className="min-w-0"><div className="font-semibold">Погода на главной</div><div className="text-sm txt-2 truncate" data-testid="settings-city">{data.city?.name || "Город не выбран"}</div></div>
+              <button onClick={() => setWeatherOpen(true)} className="h-10 px-4 rounded-full bg-soft border hair font-semibold text-sm shrink-0" data-testid="settings-city-button">{data.city ? "Изменить" : "Выбрать город"}</button>
+            </GlassCard>
+            <WeatherDialog open={weatherOpen} onOpenChange={setWeatherOpen} />
             <GlassCard className="p-6 sm:col-span-3 flex items-center justify-between">
               <div><div className="font-semibold">{user?.name}</div><div className="text-sm txt-2">{user?.email}</div></div>
               <button onClick={logout} className="h-10 px-4 rounded-full bg-bad-soft text-bad font-semibold text-sm flex items-center gap-2" data-testid="settings-logout-button"><LogOut size={15} /> Выйти</button>

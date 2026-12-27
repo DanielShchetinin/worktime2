@@ -124,6 +124,8 @@ test("the line: work, break, overtime, the rest", () => {
   expect(kinds(read("18:05", [["08:00", "12:30"], ["13:00", null]]))).toBe("work gap work over");
   expect(kinds(read("12:45", [["08:00", "12:30"]]))).toBe("work gap rest");
   expect(kinds(empty("07:40"))).toBe("rest");
+  const ahead = shiftLine(read("09:16", [["08:00", "12:30"], ["09:10", null]]));
+  expect(Math.max(...ahead.parts.map((p) => p.to), ahead.dot)).toBeLessThanOrEqual(100);
   const { parts } = shiftLine(read("18:05", [["08:00", "12:30"], ["13:00", null]]));
   expect(parts[0].from).toBe(0);
   expect(parts[parts.length - 1].to).toBeCloseTo(100, 5);

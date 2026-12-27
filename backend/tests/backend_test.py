@@ -528,6 +528,23 @@ class TestPayslipSummary:
         assert d["under"] == 0 and d["over"] == 0 and d["match"] == 0
 
 
+# --------- weather city ---------
+class TestCity:
+    def test_save_and_clear_city(self, auth_headers):
+        city = {"name": "Хайфа", "lat": 32.8156, "lon": 34.9892}
+        r = requests.put(f"{API}/settings", headers=auth_headers, json={"city": city})
+        assert r.status_code == 200, r.text
+        assert r.json()["city"] == {"name": "Хайфа", "lat": 32.82, "lon": 34.99}
+        r = requests.put(f"{API}/settings", headers=auth_headers, json={"city": None})
+        assert r.status_code == 200 and r.json()["city"] is None
+
+    @pytest.mark.parametrize("bad", ["Хайфа", {}, {"name": "x"}, {"name": "", "lat": 1, "lon": 1},
+                                     {"name": "x", "lat": 95, "lon": 1}, {"name": "x", "lat": "a", "lon": 1}])
+    def test_bad_city_is_refused(self, auth_headers, bad):
+        r = requests.put(f"{API}/settings", headers=auth_headers, json={"city": bad})
+        assert r.status_code == 400, r.text
+
+
 # --------- iteration 4: chat/apply (mutating tools allowed list) ---------
 class TestChatApply:
     def test_apply_disallowed_tool(self, auth_headers):

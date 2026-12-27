@@ -89,7 +89,7 @@ export const finishMark = (date, segs) => `${date}|${segs.length}|${minToClock(s
 /** Pieces of the shift line in percent: work, overtime, breaks, the rest. */
 export function shiftLine(s) {
   if (s.kind === "idle" || s.kind === "off") return { parts: [{ kind: "rest", from: 0, to: 100 }], dot: null };
-  const right = Math.max(s.kind === "over" || s.kind === "done" ? 0 : s.end, s.running || s.kind === "pause" ? s.n : s.last.b);
+  const right = Math.max(s.kind === "over" || s.kind === "done" ? 0 : s.end, s.running || s.kind === "pause" ? s.n : s.last.b, ...s.segs.map((g) => g.b)); // a segment written by hand may end later than now
   const span = Math.max(1, right - s.start);
   const x = (m) => ((m - s.start) / span) * 100;
   const parts = [];

@@ -3,6 +3,12 @@ import day from "./photos/day.webp";
 import dayWide from "./photos/day-wide.webp";
 import dusk from "./photos/dusk.webp";
 import duskWide from "./photos/dusk-wide.webp";
+import greyDay from "./photos/grey-day.webp";
+import greyDayWide from "./photos/grey-day-wide.webp";
+import greyDusk from "./photos/grey-dusk.webp";
+import greyDuskWide from "./photos/grey-dusk-wide.webp";
+import greyNight from "./photos/grey-night.webp";
+import greyNightWide from "./photos/grey-night-wide.webp";
 import mask from "./photos/mask.png";
 import morning from "./photos/morning.webp";
 import morningWide from "./photos/morning-wide.webp";
@@ -13,16 +19,27 @@ import sunsetWide from "./photos/sunset-wide.webp";
 
 const PHOTOS = {
   day: [day, dayWide], dusk: [dusk, duskWide], morning: [morning, morningWide], night: [night, nightWide], sunset: [sunset, sunsetWide],
+  greyDay: [greyDay, greyDayWide], greyDusk: [greyDusk, greyDuskWide], greyNight: [greyNight, greyNightWide],
 };
+// the photograph under rain clouds for each light, and its exposure: a grey sunset is a brighter grey dusk
+const GREY = { morning: ["greyDay", 1], day: ["greyDay", 1], sunset: ["greyDusk", 1.15], dusk: ["greyDusk", 1], night: ["greyNight", 1] };
 const HORIZON = 0.5094; // height of the horizon in the photographs
-const UNIFORMS = ["R", "V", "S", "P", "T", "N", "M", "HY", "SA", "X", "DAY", "cL", "A", "B", "K"];
+const UNIFORMS = ["R", "V", "S", "P", "T", "N", "M", "HY", "SA", "X", "DAY", "cL", "W", "WF", "FC", "A", "B", "K", "C", "D"];
 const FRAME = 30; // ms between frames, about 30 a second
 
 const calmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// A soft flash once in ten to twenty seconds that fades within one: never a flicker.
+const lightning = (time) => {
+  const turn = Math.floor(time / 15);
+  const start = ((turn * 7919) % 50) / 10 + 2;
+  const since = time - turn * 15 - start;
+  return since < 0 ? 0 : 0.55 * Math.min(1, since / 0.08) * Math.exp(-since * 4.2);
+};
+
 /**
  * The background scene, one for the whole app.
- * setSky(sky) sets the light.
+ * setSky(sky) sets the light and the weather (sky.air).
  * setPose({ x, y, hy, alpha, moon }) places the sun and the horizon in pixels, setPose({ horizon }) only the horizon, as a share of the height.
  * setSoft(true) stills it for blurred screens.
  */
@@ -31,6 +48,7 @@ class SceneEngine {
   sky = null;
   target = null; // where the horizon and the sun should be
   now = null; // where they are drawn, easing towards the target
+  air = { cloud: 0, rain: 0, snow: 0, fog: 0 }; // the weather as it is drawn, easing towards sky.air
   soft = false;
   still = false;
   flat = false;
@@ -145,23 +163,28 @@ class SceneEngine {
     gl.uniform1i(this.at.A, 0);
     gl.uniform1i(this.at.B, 1);
     gl.uniform1i(this.at.K, 2);
+    gl.uniform1i(this.at.C, 3);
+    gl.uniform1i(this.at.D, 4);
     this.gl = gl;
     return true;
   }
 
-  // Only the photographs this hour needs are fetched; the next one arrives when its blend begins.
+  photos() {
+    const { a, b, air } = this.sky;
+    return air.cloud > 0 ? [a, b, GREY[a][0], GREY[b][0]] : [a, b];
+  }
+
+  // Only the photographs this hour and this weather need are fetched; the next one arrives when its blend begins.
   async load() {
     if (this.flat || !this.at || !this.sky) return;
     const host = this.host;
-    const need = [["mask", mask], ...[this.sky.a, this.sky.b].map((n) => [n, PHOTOS[n][this.wide ? 1 : 0]])];
-    try {
-      await Promise.all(need.map(([name, url]) => (this.loading[name] ??= this.upload(name, url))));
-      if (this.host !== host || !this.at) return;
-      this.canvas.classList.add("on");
-      this.wake();
-    } catch {
-      if (this.host === host && !this.textures[this.sky.a]) this.useFlat();
-    }
+    const need = [["mask", mask], ...this.photos().map((n) => [n, PHOTOS[n][this.wide ? 1 : 0]])];
+    await Promise.allSettled(need.map(([name, url]) => (this.loading[name] ??= this.upload(name, url))));
+    if (this.host !== host || !this.at) return;
+    // a photograph that did not load is asked for again with the next change of the light
+    if (this.textures.mask && this.textures[this.sky.a]) this.canvas.classList.add("on");
+    else this.useFlat();
+    this.wake();
   }
 
   async upload(name, url) {
@@ -176,7 +199,7 @@ class SceneEngine {
     const gl = this.gl;
     if (!gl || !this.at) return;
     const t = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE3);
+    gl.activeTexture(gl.TEXTURE5);
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -229,6 +252,14 @@ class SceneEngine {
   };
 
   ease(k) {
+    // the weather comes slowly, and the clouds wait for their photographs
+    const { air } = this.sky;
+    const ready = this.flat || this.photos().every((n) => this.textures[n]);
+    const slow = k < 1 ? k * 0.16 : 1;
+    ["cloud", "rain", "snow", "fog"].forEach((n) => {
+      const to = ready ? air[n] : this.air[n];
+      this.air[n] = Math.abs(to - this.air[n]) < 0.004 ? to : this.air[n] + (to - this.air[n]) * slow;
+    });
     const { w, h } = this.size;
     const to = this.target?.hy ? this.target : { x: w * 0.7, y: h * 0.4, hy: h * (this.target?.horizon || 0.47), alpha: 0, moon: false };
     const from = this.now;
@@ -250,7 +281,8 @@ class SceneEngine {
 
   paintFlat() {
     const [x, y, w, h] = this.frame(this.now.hy);
-    [this.sky.a, this.sky.b].forEach((name, i) => {
+    const [a, b, greyA, greyB] = this.photos();
+    (this.sky.air.cloud > 0.5 ? [greyA, greyB] : [a, b]).forEach((name, i) => {
       const s = this.layers[i].style;
       s.display = "block";
       s.background = `url(${PHOTOS[name][this.wide ? 1 : 0]}) ${x}px ${y}px / ${w}px ${h}px no-repeat`;
@@ -272,7 +304,12 @@ class SceneEngine {
       this.canvas.width = w;
       this.canvas.height = h;
     }
-    [a, b, textures.mask].forEach((t, i) => {
+    const { air } = this;
+    const [greyA, gainA] = GREY[sky.a];
+    const [greyB, gainB] = GREY[sky.b];
+    const ga = textures[greyA] || textures[greyB] || a;
+    const gb = textures[greyB] || ga;
+    [a, b, textures.mask, ga, gb].forEach((t, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, t);
     });
@@ -289,6 +326,9 @@ class SceneEngine {
     gl.uniform1f(at.SA, now.alpha);
     gl.uniform1f(at.X, sky.t);
     gl.uniform1f(at.DAY, now.lift);
+    gl.uniform4f(at.W, air.cloud, air.rain, air.snow, air.fog);
+    gl.uniform4f(at.WF, time, Math.min(0.32, 0.04 + sky.air.wind * 0.018), sky.air.storm && time ? lightning(time) : 0, gainA + (gainB - gainA) * sky.t);
+    gl.uniform3f(at.FC, ...sky.low);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

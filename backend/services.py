@@ -69,12 +69,24 @@ async def get_settings(uid):
     return merge_settings(await db.settings.find_one({"user_id": uid}, {"_id": 0}))
 
 
+def check_city(c):
+    try:
+        name, lat, lon = str(c["name"]).strip()[:80], round(float(c["lat"]), 2), round(float(c["lon"]), 2)
+    except (KeyError, TypeError, ValueError):
+        name, lat, lon = "", 0, 0
+    if not name or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(status_code=400, detail="Некорректный город")
+    return {"name": name, "lat": lat, "lon": lon}
+
+
 async def update_settings(uid, patch: dict):
     clean = {k: v for k, v in patch.items() if k in DEFAULT_SETTINGS}
     if "day_types" in clean:
         for t in clean["day_types"]:
             if not t.get("key") or not t.get("name") or t.get("kind") not in ("work", "paid", "unpaid", "off"):
                 raise HTTPException(status_code=400, detail="Некорректная категория дня")
+    if clean.get("city") is not None:
+        clean["city"] = check_city(clean["city"])
     await db.settings.update_one({"user_id": uid}, {"$set": clean}, upsert=True)
     return await get_settings(uid)
 

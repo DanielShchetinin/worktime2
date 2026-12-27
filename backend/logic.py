@@ -43,6 +43,7 @@ DEFAULT_SETTINGS = {
     "reminder_start_time": "08:30",
     "reminder_end_time": "18:00",
     "timezone": "Asia/Jerusalem",
+    "city": None,  # {"name", "lat", "lon"}: whose weather the home screen shows
     "day_types": DEFAULT_DAY_TYPES,
 }
 

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { css, hourOf, skyFor } from "@/scene/sky";
+import { airOf, loadWeather } from "@/lib/weather";
 
 const ThemeCtx = createContext(null);
 const KEY = "smena_light";
@@ -15,6 +16,11 @@ export function ThemeProvider({ children }) {
     return MODES.includes(saved) ? saved : "auto";
   });
   const [now, setNow] = useState(minute);
+  // the weather and the sun of the user's city; the saved one keeps the first picture right
+  const [air, setAir] = useState(() => {
+    const saved = loadWeather();
+    return saved && airOf(saved.w, saved.at);
+  });
 
   useEffect(() => {
     const tick = () => setNow(minute());
@@ -26,7 +32,7 @@ export function ThemeProvider({ children }) {
     };
   }, []);
 
-  const sky = useMemo(() => skyFor(mode, hourOf(new Date(now * 60000))), [mode, now]);
+  const sky = useMemo(() => skyFor(mode, hourOf(new Date(now * 60000)), air), [mode, now, air]);
   const theme = sky.dark ? "dark" : "light";
 
   useEffect(() => {
@@ -44,7 +50,7 @@ export function ThemeProvider({ children }) {
   }, []);
   const toggle = useCallback(() => choose(MODES[(MODES.indexOf(mode) + 1) % MODES.length]), [choose, mode]);
 
-  const value = useMemo(() => ({ mode, setMode: choose, toggle, theme, sky }), [mode, choose, toggle, theme, sky]);
+  const value = useMemo(() => ({ mode, setMode: choose, toggle, theme, sky, setAir }), [mode, choose, toggle, theme, sky]);
   return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
 }
 

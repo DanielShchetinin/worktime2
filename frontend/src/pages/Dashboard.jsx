@@ -9,6 +9,8 @@ import { EntryDialog } from "@/components/EntryDialog";
 import { MonthCard, MonthTiles } from "@/components/home/MonthGlance";
 import { ShiftCard } from "@/components/home/ShiftCard";
 import { ShiftHero } from "@/components/home/ShiftHero";
+import { WeatherDialog } from "@/components/WeatherDialog";
+import { DateAndWeather } from "@/components/home/DateAndWeather";
 import { SunPath, useSceneGeometry } from "@/components/home/SunPath";
 
 const STATUS = {
@@ -27,6 +29,7 @@ export default function Dashboard() {
   const { shift, settings, busy, start, pause, finish, loadError, retry } = useShift();
   const { data: stats } = useMonthStats(monthKey());
   const [editing, setEditing] = useState(null);
+  const [weatherOpen, setWeatherOpen] = useState(false);
   const [moneyIn, setMoneyIn] = useState(null); // state of the shift in which the big number shows money
   const stage = useRef(null);
   const hero = useRef(null);
@@ -42,7 +45,7 @@ export default function Dashboard() {
       <div className="home-stage" ref={stage}>
         <div className="home-first">
           <div className="home-top">
-            <span className="home-date"><span className="home-hello" data-testid="dashboard-greeting">{greeting()}{user?.name ? `, ${user.name}` : ""}</span><span>{dayMonth(today)}</span></span>
+            <DateAndWeather hello={`${greeting()}${user?.name ? `, ${user.name}` : ""}`} date={dayMonth(today)} onOpen={() => setWeatherOpen(true)} />
             <span className={`pane home-status is-${tone}`} data-testid="timer-status"><i />{status}</span>
             <button className="pane round-button" onClick={() => setEditing(today)} aria-label="Изменить запись вручную" data-testid="manual-entry-button"><PencilLine size={19} strokeWidth={1.9} /></button>
           </div>
@@ -54,6 +57,7 @@ export default function Dashboard() {
         <MonthCard stats={stats} shift={shift} cur={cur} />
       </div>
       <MonthTiles stats={stats} shift={shift} />
+      <WeatherDialog open={weatherOpen} onOpenChange={setWeatherOpen} />
       <EntryDialog date={editing || today} open={!!editing} onOpenChange={(o) => !o && setEditing(null)} />
     </div>
   );

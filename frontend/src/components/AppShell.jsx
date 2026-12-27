@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Clock, LogOut, Moon, Sun, SunMoon } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { useWeatherInScene } from "@/hooks/useWeather";
 import { useAuth } from "@/context/AuthContext";
 import { CHAT, NAV } from "@/components/navItems";
 import { TabBar } from "@/components/TabBar";
@@ -59,6 +60,7 @@ const Sidebar = () => {
 export default function AppShell() {
   const { pathname } = useLocation();
   const home = pathname === "/";
+  useWeatherInScene();
   useEffect(() => {
     window.scrollTo(0, 0); // returns a promise in new browsers, so it must not be the result of the effect
   }, [pathname]);
