@@ -10,8 +10,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Helvetica Neue"', 'sans-serif'],
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Helvetica Neue"', 'sans-serif'],
+        display: ['Onest', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['Onest', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -19,6 +19,11 @@ module.exports = {
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        acc: 'var(--acc)',
+        onacc: 'var(--onacc)',
+        ok: { DEFAULT: 'var(--ok)', soft: 'color-mix(in srgb, var(--ok) 14%, transparent)', solid: '#1c8a4e' },
+        warn: { DEFAULT: 'var(--warn)', soft: 'color-mix(in srgb, var(--warn) 15%, transparent)', solid: '#985000' },
+        bad: { DEFAULT: 'var(--bad)', soft: 'color-mix(in srgb, var(--bad) 13%, transparent)', solid: '#c8372d' },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

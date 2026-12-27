@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, Sun, Moon, LogOut, Save } from "lucide-react";
+import { Plus, Trash2, LogOut, Save } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -8,11 +8,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { api, apiError } from "@/lib/api";
 import { useSettings, useRefreshAll, useHolidays } from "@/hooks/useData";
 import { useTheme } from "@/context/ThemeContext";
+import { MODES } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import { WD_SHORT, KIND_LABELS, HOLIDAY_KIND, dateShort } from "@/lib/format";
 import { GlassCard, Label, Spinner } from "@/components/Glass";
 import { HolidayDialog } from "@/components/HolidayDialog";
 import { PhoneSettings } from "@/components/PhoneSettings";
+
+const PREVIEW = {
+  auto: { bg: "linear-gradient(100deg, #8db4de 10%, #fc9a54 55%, #1d2534 92%)", ink: "#fff" },
+  light: { bg: "linear-gradient(#6b9acb, #c3d1df)", ink: "#0b1a2b" },
+  dark: { bg: "linear-gradient(#1b3e68, #7e6273)", ink: "#fff" },
+};
 
 const Field = ({ label, hint, children }) => (
   <div>
@@ -42,7 +49,7 @@ const TypeRow = ({ t, onChange, onDelete }) => (
         <SelectTrigger className="h-11 rounded-xl w-[150px] bg-transparent hidden sm:flex"><SelectValue /></SelectTrigger>
         <SelectContent>{Object.entries(KIND_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
       </Select>
-      {!t.builtin && <button onClick={onDelete} className="w-10 h-10 rounded-full grid place-items-center txt-2 hover:text-[#FF453A]" data-testid={`type-delete-${t.key}`}><Trash2 size={16} /></button>}
+      {!t.builtin && <button onClick={onDelete} className="w-10 h-10 rounded-full grid place-items-center txt-2 hover:text-bad" data-testid={`type-delete-${t.key}`}><Trash2 size={16} /></button>}
     </div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
       {t.kind === "work" && <Field label="Ставка %"><Num value={t.rate} onChange={(v) => onChange({ rate: v })} /></Field>}
@@ -66,12 +73,12 @@ const HolidaysList = () => {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <div className="flex gap-1">{[year - 1, year, year + 1].map((y) => <button key={y} onClick={() => setYear(y)} className={`num h-8 px-3 rounded-full text-xs font-semibold ${y === year ? "bg-[#0A84FF] text-white" : "bg-soft"}`}>{y}</button>)}</div>
-        <button onClick={() => setDlg({ open: true, holiday: null })} className="text-sm font-semibold text-[#0A84FF] flex items-center gap-1" data-testid="settings-holiday-add"><Plus size={15} /> Добавить</button>
+        <div className="flex gap-1">{[year - 1, year, year + 1].map((y) => <button key={y} onClick={() => setYear(y)} className={`num h-8 px-3 rounded-full text-xs font-semibold ${y === year ? "bg-acc text-onacc" : "bg-soft"}`}>{y}</button>)}</div>
+        <button onClick={() => setDlg({ open: true, holiday: null })} className="text-sm font-semibold text-acc flex items-center gap-1" data-testid="settings-holiday-add"><Plus size={15} /> Добавить</button>
       </div>
       <div className="max-h-[420px] overflow-y-auto space-y-1.5 pr-1">
         {(data || []).map((h) => (
-          <button key={h.date} onClick={() => setDlg({ open: true, holiday: h })} className="w-full text-left flex items-center gap-3 rounded-xl bg-soft px-3 py-2 hover:bg-[#FF9500]/10" data-testid={`settings-holiday-${h.date}`}>
+          <button key={h.date} onClick={() => setDlg({ open: true, holiday: h })} className="w-full text-left flex items-center gap-3 rounded-xl bg-soft px-3 py-2 hover:bg-warn-soft" data-testid={`settings-holiday-${h.date}`}>
             <span className="num text-xs w-14 txt-2">{dateShort(h.date)}</span>
             <span className="w-2 h-2 rounded-full" style={{ background: h.day_off ? "#FF9500" : h.kind === "eve" ? "#FFCC00" : "#8E8E93" }} />
             <span className="text-sm font-medium flex-1 truncate">{h.name}</span>
@@ -87,7 +94,7 @@ const HolidaysList = () => {
 export default function SettingsPage() {
   const { data } = useSettings();
   const refresh = useRefreshAll();
-  const { theme, setTheme } = useTheme();
+  const { mode, setMode } = useTheme();
   const { user, logout } = useAuth();
   const [f, setF] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -116,13 +123,13 @@ export default function SettingsPage() {
     <div className="space-y-5" data-testid="settings-page">
       <div className="flex items-end justify-between gap-3">
         <div><Label>Настройки</Label><h1 className="font-display text-[34px] sm:text-[40px] font-bold tracking-tight mt-1">Под вас</h1></div>
-        <button onClick={save} disabled={saving} className="h-11 px-6 rounded-full bg-[#0A84FF] text-white font-semibold flex items-center gap-2 active:scale-95 transition-transform disabled:opacity-50" data-testid="settings-save-button"><Save size={16} /> Сохранить</button>
+        <button onClick={save} disabled={saving} className="h-11 px-6 rounded-full bg-acc text-onacc font-semibold flex items-center gap-2 active:scale-95 transition-transform disabled:opacity-50" data-testid="settings-save-button"><Save size={16} /> Сохранить</button>
       </div>
 
       <Tabs defaultValue="main">
         <TabsList className="glass !rounded-full h-auto p-1 flex w-full overflow-x-auto no-scrollbar justify-start">
           {[["main", "Основное"], ["rates", "Ставки"], ["types", "Категории"], ["holidays", "Праздники"], ["tax", "Налоги"], ["phone", "Телефон"], ["look", "Вид"]].map(([k, l]) => (
-            <TabsTrigger key={k} value={k} className="rounded-full px-4 h-9 data-[state=active]:bg-[#0A84FF] data-[state=active]:text-white shrink-0" data-testid={`settings-tab-${k}`}>{l}</TabsTrigger>
+            <TabsTrigger key={k} value={k} className="rounded-full px-4 h-9 data-[state=active]:bg-acc data-[state=active]:text-onacc shrink-0" data-testid={`settings-tab-${k}`}>{l}</TabsTrigger>
           ))}
         </TabsList>
 
@@ -136,7 +143,7 @@ export default function SettingsPage() {
               <Label className="mb-2">Рабочие дни недели</Label>
               <div className="flex gap-2 flex-wrap">
                 {WD_SHORT.map((w, i) => (
-                  <button key={w} onClick={() => toggleDay(i)} className={`w-12 h-12 rounded-2xl font-semibold text-sm border transition-all active:scale-95 ${f.work_days.includes(i) ? "bg-[#34C759] text-white border-transparent" : "bg-soft hair txt-2"}`} data-testid={`settings-workday-${i}`}>{w}</button>
+                  <button key={w} onClick={() => toggleDay(i)} className={`w-12 h-12 rounded-2xl font-semibold text-sm border transition-all active:scale-95 ${f.work_days.includes(i) ? "bg-ok-solid text-white border-transparent" : "bg-soft hair txt-2"}`} data-testid={`settings-workday-${i}`}>{w}</button>
                 ))}
               </div>
             </div>
@@ -158,7 +165,7 @@ export default function SettingsPage() {
         <TabsContent value="types" className="mt-5">
           <GlassCard className="p-4 sm:p-6 space-y-3">
             {f.day_types.map((t) => <TypeRow key={t.key} t={t} onChange={(p) => setType(t.key, p)} onDelete={() => set("day_types", f.day_types.filter((x) => x.key !== t.key))} />)}
-            <button onClick={addType} className="w-full h-12 rounded-2xl border border-dashed hair text-sm font-semibold txt-2 hover:text-[#0A84FF] hover:border-[#0A84FF] flex items-center justify-center gap-2" data-testid="settings-type-add"><Plus size={16} /> Новая категория</button>
+            <button onClick={addType} className="w-full h-12 rounded-2xl border border-dashed hair text-sm font-semibold txt-2 hover:text-acc hover:border-acc flex items-center justify-center gap-2" data-testid="settings-type-add"><Plus size={16} /> Новая категория</button>
           </GlassCard>
         </TabsContent>
 
@@ -194,16 +201,16 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="look" className="mt-5">
-          <div className="grid sm:grid-cols-2 gap-5">
-            {[["light", "Светлая", Sun], ["dark", "Тёмная", Moon]].map(([k, l, Icon]) => (
-              <button key={k} onClick={() => setTheme(k)} data-testid={`settings-theme-${k}`} className={`glass rounded-[20px] p-6 text-left transition-all ${theme === k ? "ring-2 ring-[#0A84FF]" : ""}`}>
-                <div className={`h-28 rounded-2xl mb-4 grid place-items-center ${k === "dark" ? "bg-[#0B0C12] text-white" : "bg-[#F5F5F7] text-black"}`}><Icon size={30} /></div>
-                <div className="font-semibold">{l}</div>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {Object.entries(MODES).map(([k, { label, icon: Icon }]) => (
+              <button key={k} onClick={() => setMode(k)} aria-pressed={mode === k} data-testid={`settings-theme-${k}`} className={`glass rounded-[26px] p-3 pb-4 text-left transition-all ${mode === k ? "ring-2 ring-acc" : ""}`}>
+                <div className="h-24 rounded-[18px] mb-3 grid place-items-center" style={{ background: PREVIEW[k].bg, color: PREVIEW[k].ink }}><Icon size={28} /></div>
+                <div className="font-semibold px-2">{label}</div>
               </button>
             ))}
-            <GlassCard className="p-6 sm:col-span-2 flex items-center justify-between">
+            <GlassCard className="p-6 sm:col-span-3 flex items-center justify-between">
               <div><div className="font-semibold">{user?.name}</div><div className="text-sm txt-2">{user?.email}</div></div>
-              <button onClick={logout} className="h-10 px-4 rounded-full bg-[#FF453A]/10 text-[#FF453A] font-semibold text-sm flex items-center gap-2" data-testid="settings-logout-button"><LogOut size={15} /> Выйти</button>
+              <button onClick={logout} className="h-10 px-4 rounded-full bg-bad-soft text-bad font-semibold text-sm flex items-center gap-2" data-testid="settings-logout-button"><LogOut size={15} /> Выйти</button>
             </GlassCard>
           </div>
         </TabsContent>

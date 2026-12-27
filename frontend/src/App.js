@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { Scene } from "@/scene/Scene";
 import AppShell from "@/components/AppShell";
 import AuthPage from "@/pages/AuthPage";
 import Dashboard from "@/pages/Dashboard";
@@ -11,8 +12,8 @@ import ChatPage from "@/pages/ChatPage";
 import SettingsPage from "@/pages/SettingsPage";
 
 const Splash = () => (
-  <div className="min-h-screen grid place-items-center">
-    <div className="w-10 h-10 rounded-full border-2 border-[#0A84FF] border-t-transparent animate-spin" />
+  <div className="min-h-screen relative z-10 grid place-items-center" role="status" aria-label="Загрузка">
+    <div className="w-10 h-10 rounded-full border-2 border-current border-t-transparent animate-spin" />
   </div>
 );
 
@@ -30,7 +31,7 @@ const PublicOnly = ({ children }) => {
 
 const ThemedToaster = () => {
   const { theme } = useTheme();
-  return <Toaster theme={theme} position="top-center" richColors toastOptions={{ style: { borderRadius: 18, backdropFilter: "blur(20px)" } }} />;
+  return <Toaster theme={theme} position="top-center" richColors offset="calc(env(safe-area-inset-top) + 16px)" mobileOffset={{ top: "calc(env(safe-area-inset-top) + 12px)" }} toastOptions={{ style: { borderRadius: 22, fontFamily: "inherit" } }} />;
 };
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
     <ThemeProvider>
       <BrowserRouter>
         <AuthProvider>
+          <Scene />
           <Routes>
             <Route path="/login" element={<PublicOnly><AuthPage /></PublicOnly>} />
             <Route element={<Protected><AppShell /></Protected>}>

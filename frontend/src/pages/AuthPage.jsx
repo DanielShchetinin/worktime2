@@ -3,42 +3,23 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Clock, Sparkles, PartyPopper, Wallet } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { apiError } from "@/lib/api";
-import { ActivityRings, RING_COLORS } from "@/components/ActivityRings";
 import { ThemeToggle } from "@/components/AppShell";
 
 const FEATURES = [
-  { icon: Clock, text: "Старт дня одной кнопкой", c: "#30D158" },
-  { icon: Wallet, text: "125 / 150 / 200% и налоги Израиля", c: "#0A84FF" },
-  { icon: PartyPopper, text: "Праздники, отпуска, короткие дни", c: "#FF9500" },
-  { icon: Sparkles, text: "ИИ настроит всё по вашим словам", c: "#BF5AF2" },
+  { icon: Clock, text: "Старт дня одной кнопкой" },
+  { icon: Wallet, text: "125 / 150 / 200% и налоги Израиля" },
+  { icon: PartyPopper, text: "Праздники, отпуска, короткие дни" },
+  { icon: Sparkles, text: "ИИ настроит всё по вашим словам" },
 ];
 
 const Hero = () => (
-  <div className="hidden lg:flex flex-col justify-center pr-10">
-    <ActivityRings
-      size={300}
-      stroke={26}
-      gap={7}
-      rings={[
-        { value: 0.82, max: 1, colors: RING_COLORS.red },
-        { value: 0.64, max: 1, colors: RING_COLORS.green },
-        { value: 0.91, max: 1, colors: RING_COLORS.blue },
-      ]}
-    >
-      <div><div className="num text-4xl font-semibold">08:24</div><div className="text-xs txt-2 mt-1">сегодня</div></div>
-    </ActivityRings>
-    <h1 className="font-display text-5xl xl:text-6xl font-semibold tracking-tight mt-10 leading-[1.02]">
-      Каждая минута<br />
-      <span className="txt-2">на своём месте.</span>
-    </h1>
-    <div className="grid grid-cols-2 gap-3 mt-8 max-w-lg">
-      {FEATURES.map((f, i) => (
-        <motion.div key={f.text} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.08 }} className="flex items-center gap-3 py-1">
-          <span className="w-8 h-8 rounded-full grid place-items-center shrink-0" style={{ background: `${f.c}22`, color: f.c }}><f.icon size={16} /></span>
-          <span className="text-sm font-medium">{f.text}</span>
-        </motion.div>
+  <div className="lg:self-start lg:pt-[12vh]">
+    <h1 className="text-[44px] sm:text-6xl xl:text-7xl font-semibold tracking-[-0.045em] leading-[1.02]">Каждая минута на своём месте</h1>
+    <ul className="hidden lg:grid gap-3 mt-9">
+      {FEATURES.map((f) => (
+        <li key={f.text} className="flex items-center gap-3 text-[17px] font-medium"><f.icon size={20} strokeWidth={1.8} />{f.text}</li>
       ))}
-    </div>
+    </ul>
   </div>
 );
 
@@ -70,22 +51,19 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden" data-testid="auth-page">
-      <div className="absolute top-5 right-5 z-20"><ThemeToggle /></div>
-      <div className="relative z-10 min-h-screen max-w-6xl mx-auto px-5 grid lg:grid-cols-2 items-center gap-6 py-10">
+    <div className="min-h-screen relative z-10" data-testid="auth-page">
+      <div className="absolute top-[max(env(safe-area-inset-top),16px)] right-5 z-20"><ThemeToggle className="pane" /></div>
+      <div className="min-h-[100svh] max-w-6xl mx-auto px-4 sm:px-8 flex flex-col justify-between gap-16 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 pt-20 pb-6 lg:py-10">
         <Hero />
         <div className="w-full max-w-md mx-auto lg:ml-auto">
-          <div className="lg:hidden flex justify-center mb-8">
-            <ActivityRings size={120} stroke={12} gap={4} rings={[{ value: 0.8, max: 1, colors: RING_COLORS.red }, { value: 0.6, max: 1, colors: RING_COLORS.green }, { value: 0.9, max: 1, colors: RING_COLORS.blue }]} />
-          </div>
-          <div className="glass-strong rounded-[22px] p-7 sm:p-9">
-            <div className="font-display text-3xl font-semibold tracking-tight">Смена</div>
-            <div className="text-sm txt-2 mt-1">Учёт рабочего времени и заработка</div>
-            <div className="flex p-1 rounded-full bg-soft border hair mt-7 relative">
+          <div className="pane rounded-[30px] p-6 sm:p-9">
+            <div className="text-[22px] font-semibold tracking-tight">Смена</div>
+            <div className="text-sm txt-2 mt-0.5">Учёт рабочего времени и заработка</div>
+            <div className="flex p-1 rounded-full bg-soft border hair mt-5 relative">
               {[["login", "Вход"], ["register", "Регистрация"]].map(([k, l]) => (
                 <button key={k} type="button" onClick={() => { setMode(k); setErr(""); }} className="relative flex-1 h-10 rounded-full text-sm font-semibold" data-testid={`auth-tab-${k}`}>
-                  {mode === k && <motion.span layoutId="auth-pill" className="absolute inset-0 rounded-full bg-[#0A84FF]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                  <span className={`relative ${mode === k ? "text-white" : "txt-2"}`}>{l}</span>
+                  {mode === k && <motion.span layoutId="auth-pill" className="absolute inset-0 rounded-full bg-acc" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                  <span className={`relative ${mode === k ? "text-onacc" : "txt-2"}`}>{l}</span>
                 </button>
               ))}
             </div>
@@ -99,12 +77,12 @@ export default function AuthPage() {
               </AnimatePresence>
               <input className="field !h-12" type="email" placeholder="Email" required value={f.email} onChange={set("email")} data-testid="auth-email-input" />
               <input className="field !h-12" type="password" placeholder="Пароль (мин. 6 символов)" required minLength={6} value={f.password} onChange={set("password")} data-testid="auth-password-input" />
-              {err && <div className="text-sm text-[#FF453A] font-medium" data-testid="auth-error">{err}</div>}
-              <button type="submit" disabled={busy} className="w-full h-12 rounded-full bg-[#0A84FF] text-white font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60" data-testid="auth-submit-button">
+              {err && <div className="text-sm text-bad font-medium" data-testid="auth-error">{err}</div>}
+              <button type="submit" disabled={busy} className="w-full h-12 rounded-full bg-acc text-onacc font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-60" data-testid="auth-submit-button">
                 {mode === "login" ? "Войти" : "Создать аккаунт"} <ArrowRight size={17} />
               </button>
             </form>
-            <button onClick={demo} disabled={busy} className="w-full mt-3 h-11 rounded-full bg-soft border hair text-sm font-semibold hover:border-[#30D158] transition-colors" data-testid="auth-demo-button">Посмотреть демо с данными</button>
+            <button onClick={demo} disabled={busy} className="w-full mt-3 h-11 rounded-full bg-soft border hair text-sm font-semibold hover:border-acc transition-colors" data-testid="auth-demo-button">Посмотреть демо с данными</button>
           </div>
         </div>
       </div>

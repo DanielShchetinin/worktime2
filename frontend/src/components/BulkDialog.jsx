@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { api, apiError } from "@/lib/api";
 import { useSettings, useRefreshAll } from "@/hooks/useData";
 import { todayISO } from "@/lib/format";
-import { Label } from "@/components/Glass";
+import { inkOf, Label } from "@/components/Glass";
 
 export const BulkDialog = ({ open, onOpenChange }) => {
   const { data: settings } = useSettings();
@@ -41,7 +41,7 @@ export const BulkDialog = ({ open, onOpenChange }) => {
             <div className="flex flex-wrap gap-1.5">
               {(settings?.day_types || []).map((t) => (
                 <button key={t.key} onClick={() => set("day_type", t.key)} data-testid={`bulk-type-${t.key}`} className="text-xs font-semibold px-3 py-1.5 rounded-full border transition-all"
-                  style={{ color: f.day_type === t.key ? "#fff" : t.color, background: f.day_type === t.key ? t.color : `${t.color}18`, borderColor: `${t.color}50` }}>{t.name}</button>
+                  style={{ color: f.day_type === t.key ? "#fff" : inkOf(t.color), background: f.day_type === t.key ? t.color : `${t.color}18`, borderColor: `${t.color}50` }}>{t.name}</button>
               ))}
             </div>
           </div>
@@ -50,7 +50,7 @@ export const BulkDialog = ({ open, onOpenChange }) => {
             <Switch checked={f.only_workdays} onCheckedChange={(v) => set("only_workdays", v)} data-testid="bulk-workdays-switch" />
           </div>
           <input className="field" placeholder="Комментарий" value={f.comment} onChange={(e) => set("comment", e.target.value)} data-testid="bulk-comment-input" />
-          <button onClick={save} className="w-full h-12 rounded-full bg-[#0A84FF] text-white font-semibold active:scale-[0.98] transition-transform" data-testid="bulk-save-button">Применить</button>
+          <button onClick={save} className="w-full h-12 rounded-full bg-acc text-onacc font-semibold active:scale-[0.98] transition-transform" data-testid="bulk-save-button">Применить</button>
         </div>
       </DialogContent>
     </Dialog>

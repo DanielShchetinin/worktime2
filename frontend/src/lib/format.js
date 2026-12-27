@@ -33,9 +33,9 @@ export const dateShort = (s) => {
   return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
 };
 
-export const money = (v, cur = "₪") => `${cur}${Math.round(v || 0).toLocaleString("ru-RU")}`;
-export const money2 = (v, cur = "₪") =>
-  `${cur}${(v || 0).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const num2 = (v) => (v || 0).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (v, cur = "₪") => `${Math.round(v || 0).toLocaleString("ru-RU")}\u00a0${cur}`;
+export const money2 = (v, cur = "₪") => `${num2(v)}\u00a0${cur}`;
 export const hrs = (h) => {
   const t = Math.round((h || 0) * 60);
   return `${Math.floor(t / 60)}ч ${pad(t % 60)}м`;
@@ -43,6 +43,15 @@ export const hrs = (h) => {
 export const hrsShort = (h) => {
   const t = Math.round((h || 0) * 60);
   return `${Math.floor(t / 60)}:${pad(t % 60)}`;
+};
+// "6 ч 15 мин", for a line of text; minutes in
+export const spell = (min) => {
+  const t = Math.max(0, Math.floor((min || 0) + 1e-6));
+  return t >= 60 ? `${Math.floor(t / 60)}\u00a0ч ${pad(t % 60)}\u00a0мин` : `${t}\u00a0мин`;
+};
+export const dayMonth = (s) => {
+  const d = parseISO(s);
+  return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
 };
 export const hms = (sec) => {
   const s = Math.max(0, Math.floor(sec));

@@ -63,7 +63,7 @@ const Field = ({ k, v, onChange, types }) => {
       <div className="flex gap-1">
         {WD_SHORT.map((w, i) => (
           <button key={w} type="button" onClick={() => onChange(v.includes(i) ? v.filter((x) => x !== i) : [...v, i].sort())}
-            className={`w-8 h-8 rounded-[8px] text-[11px] font-semibold ${v.includes(i) ? "bg-[#34C759] text-white" : "bg-soft txt-2"}`}>{w}</button>
+            className={`w-8 h-8 rounded-[8px] text-[11px] font-semibold ${v.includes(i) ? "bg-ok-solid text-white" : "bg-soft txt-2"}`}>{w}</button>
         ))}
       </div>
     );
@@ -86,7 +86,7 @@ const Field = ({ k, v, onChange, types }) => {
 
 const Done = ({ status, count }) => (
   <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 26 }}
-    className={`mt-2 inline-flex items-center gap-2 text-[13px] font-semibold px-3 py-1.5 rounded-full ${status === "applied" ? "bg-[#34C759]/15 text-[#34C759]" : "bg-soft txt-2"}`} data-testid={`proposal-${status}`}>
+    className={`mt-2 inline-flex items-center gap-2 text-[13px] font-semibold px-3 py-1.5 rounded-full ${status === "applied" ? "bg-ok-soft text-ok" : "bg-soft txt-2"}`} data-testid={`proposal-${status}`}>
     {status === "applied" ? <CircleCheck size={15} /> : <CircleSlash size={15} />}
     {status === "applied" ? `Применено изменений: ${count}` : "Изменения отменены"}
   </motion.div>
@@ -148,7 +148,7 @@ export const ProposalCard = ({ proposal, onResolve }) => {
       </div>
       <div className="flex gap-2 mt-4">
         <button onClick={() => onResolve("cancelled", actions)} disabled={busy} className="flex-1 h-11 rounded-[12px] bg-soft text-[15px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-transform" data-testid="proposal-cancel-button"><X size={16} /> Отменить</button>
-        <button onClick={apply} disabled={busy} className="flex-[1.4] h-11 rounded-[12px] bg-[#0A84FF] text-white text-[15px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-transform disabled:opacity-60" data-testid="proposal-apply-button">
+        <button onClick={apply} disabled={busy} className="flex-[1.4] h-11 rounded-[12px] bg-acc text-onacc text-[15px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-transform disabled:opacity-60" data-testid="proposal-apply-button">
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={17} />} Применить
         </button>
       </div>

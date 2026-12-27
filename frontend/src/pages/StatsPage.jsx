@@ -6,7 +6,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Res
 import { useMonthStats, useYearStats, useSettings, usePayslips, typeMap } from "@/hooks/useData";
 import { PayslipCard, PayslipYearSummary } from "@/components/PayslipCard";
 import { monthKey, shiftMonth, monthTitle, hrs, hrsShort, money, money2, rateColor, dateShort, MONTHS_SHORT, todayISO } from "@/lib/format";
-import { GlassCard, Label, Kpi, RateBadge, TypePill, Spinner } from "@/components/Glass";
+import { GlassCard, inkOf, Label, Kpi, RateBadge, TypePill, Spinner } from "@/components/Glass";
 
 const tip = { background: "var(--glass-strong)", border: "1px solid var(--glass-border)", borderRadius: 14, backdropFilter: "blur(20px)", fontSize: 12 };
 const axis = { fontSize: 10, fill: "var(--txt-2)" };
@@ -72,12 +72,12 @@ const SalaryBreakdown = ({ tax, totals }) => {
     <div className="space-y-3" data-testid="salary-breakdown">
       {rows.map((r) => (
         <div key={r.l}>
-          <div className="flex justify-between text-sm"><span className="txt-2">{r.l}</span><span className="num font-semibold" style={{ color: r.v < 0 ? r.c : undefined }}>{r.v < 0 ? "−" : ""}{money2(Math.abs(r.v))}</span></div>
+          <div className="flex justify-between text-sm"><span className="txt-2">{r.l}</span><span className="num font-semibold" style={{ color: r.v < 0 ? inkOf(r.c) : undefined }}>{r.v < 0 ? "−" : ""}{money2(Math.abs(r.v))}</span></div>
           <div className="h-1.5 rounded-full bg-soft mt-1.5 overflow-hidden"><div className="h-full rounded-full transition-all duration-700" style={{ width: `${(Math.abs(r.v) / max) * 100}%`, background: r.c }} /></div>
         </div>
       ))}
       <div className="pt-3 mt-1 border-t hair flex items-end justify-between">
-        <div><div className="text-xs txt-2">На руки (оценка)</div><div className="num text-3xl font-semibold text-[#30D158]" data-testid="stats-net">{money2(tax.net)}</div></div>
+        <div><div className="text-xs txt-2">На руки (оценка)</div><div className="num text-3xl font-semibold text-ok" data-testid="stats-net">{money2(tax.net)}</div></div>
         <div className="text-right"><div className="text-xs txt-2">Эффективно</div><div className="num font-semibold">{tax.effective_rate}%</div></div>
       </div>
       <div className="text-[11px] txt-2">Оценка по шкале налогов Израиля с учётом нкудот зикуй. Реальная сумма может отличаться.</div>
@@ -132,13 +132,13 @@ const MonthView = ({ month }) => {
 const MonthsList = ({ rows, year, slips }) => {
   const list = [...rows].reverse().filter((r) => r.worked_hours || r.gross || slips[r.month]);
   const tot = rows.reduce((a, r) => ({ h: a.h + r.worked_hours, e: a.e + r.expected_hours, g: a.g + r.gross }), { h: 0, e: 0, g: 0 });
-  const Delta = ({ d }) => <span className={d >= 0 ? "text-[#34C759]" : "text-[#FF3B30]"}>{d >= 0 ? "+" : "−"}{hrsShort(Math.abs(d))}</span>;
+  const Delta = ({ d }) => <span className={d >= 0 ? "text-ok" : "text-bad"}>{d >= 0 ? "+" : "−"}{hrsShort(Math.abs(d))}</span>;
   return (
     <GlassCard className="overflow-hidden" data-testid="year-months-list">
       <div className="px-5 pt-4 pb-2 text-[13px] font-semibold txt-2">{year}</div>
       {list.map((r) => (
         <div key={r.month} className="flex items-center gap-4 px-5 py-3 border-t hair" data-testid={`year-month-row-${r.month}`}>
-          <span className="w-12 text-[13px] font-semibold uppercase text-[#FF3B30]">{r.name}</span>
+          <span className="w-12 text-[13px] font-semibold uppercase text-bad">{r.name}</span>
           <span className="flex-1 text-[15px] txt-2">{r.worked_days} дн.</span>
           <div className="text-right">
             <div className="num text-[15px] font-medium">{hrs(r.worked_hours)} <Delta d={r.worked_hours - r.expected_hours} /></div>
@@ -148,7 +148,7 @@ const MonthsList = ({ rows, year, slips }) => {
               return (
                 <div className="num text-[12px] mt-0.5" data-testid={`year-month-payslip-${r.month}`}>
                   тлуш {money2(slips[r.month].gross)}{" "}
-                  <span className={Math.abs(d) < 1 ? "text-[#34C759]" : d > 0 ? "text-[#34C759]" : "text-[#FF3B30]"}>{Math.abs(d) < 1 ? "✓" : `${d > 0 ? "+" : "−"}${money2(Math.abs(d))}`}</span>
+                  <span className={Math.abs(d) < 1 ? "text-ok" : d > 0 ? "text-ok" : "text-bad"}>{Math.abs(d) < 1 ? "✓" : `${d > 0 ? "+" : "−"}${money2(Math.abs(d))}`}</span>
                 </div>
               );
             })()}
@@ -238,7 +238,7 @@ const ReportButtons = ({ month }) => {
   return (
     <div className="flex gap-1.5">
       {[["pdf", "PDF"], ["xlsx", "Excel"]].map(([f, l]) => (
-        <button key={f} onClick={() => get(f)} disabled={!!busy} className="h-10 px-3.5 rounded-full bg-soft text-sm font-semibold text-[#0A84FF] flex items-center gap-1.5 disabled:opacity-50 active:opacity-70" data-testid={`report-download-${f}`}>
+        <button key={f} onClick={() => get(f)} disabled={!!busy} className="h-10 px-3.5 rounded-full bg-soft text-sm font-semibold text-acc flex items-center gap-1.5 disabled:opacity-50 active:opacity-70" data-testid={`report-download-${f}`}>
           {busy === f ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} {l}
         </button>
       ))}
@@ -260,14 +260,14 @@ export default function StatsPage() {
           <h1 className="font-display text-[34px] sm:text-[40px] font-bold tracking-tight mt-1" data-testid="stats-title">{mode === "month" ? monthTitle(month) : `${year} год`}</h1>
           <div className="num text-[15px] txt-2 mt-0.5" data-testid="stats-hourly-rate">{money2(settings?.hourly_rate)} в час</div>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex p-0.5 rounded-[9px] bg-soft">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex p-1 rounded-full bg-soft">
             {[["month", "Месяц"], ["year", "Год"]].map(([k, l]) => (
-              <button key={k} onClick={() => setMode(k)} className={`h-8 px-5 rounded-[7px] text-[13px] font-semibold transition-colors ${mode === k ? "bg-white dark:bg-[#636366] shadow-sm" : ""}`} data-testid={`stats-mode-${k}`}>{l}</button>
+              <button key={k} onClick={() => setMode(k)} className={`h-8 px-5 rounded-full text-[14px] font-semibold transition-colors ${mode === k ? "bg-acc text-onacc" : "txt-2"}`} data-testid={`stats-mode-${k}`}>{l}</button>
             ))}
           </div>
-          <button onClick={() => move(-1)} className="w-10 h-10 rounded-full grid place-items-center bg-soft border hair" data-testid="stats-prev"><ChevronLeft size={18} /></button>
-          <button onClick={() => move(1)} className="w-10 h-10 rounded-full grid place-items-center bg-soft border hair" data-testid="stats-next"><ChevronRight size={18} /></button>
+          <button onClick={() => move(-1)} className="w-10 h-10 rounded-full grid place-items-center bg-soft border hair" aria-label="Раньше" data-testid="stats-prev"><ChevronLeft size={18} /></button>
+          <button onClick={() => move(1)} className="w-10 h-10 rounded-full grid place-items-center bg-soft border hair" aria-label="Позже" data-testid="stats-next"><ChevronRight size={18} /></button>
           {mode === "month" && <ReportButtons month={month} />}
         </div>
       </div>

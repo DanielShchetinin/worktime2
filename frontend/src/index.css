@@ -1,3 +1,17 @@
+@font-face {
+    font-family: "Onest";
+    src: url("./assets/fonts/onest-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193, U+2212;
+}
+@font-face {
+    font-family: "Onest";
+    src: url("./assets/fonts/onest-cyrillic-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
 
 @tailwind base;
 @tailwind components;
@@ -5,78 +19,121 @@
 
 @layer base {
     :root {
-        --background: 240 11% 96%;
-        --foreground: 240 3% 12%;
+        --background: 210 40% 98%;
+        --foreground: 212 59% 11%;
         --card: 0 0% 100%;
-        --card-foreground: 240 3% 12%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 240 3% 12%;
-        --primary: 211 100% 50%;
+        --card-foreground: 212 59% 11%;
+        --popover: 210 40% 99%;
+        --popover-foreground: 212 59% 11%;
+        --primary: 212 59% 11%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 240 6% 92%;
-        --secondary-foreground: 240 3% 12%;
-        --muted: 240 6% 92%;
-        --muted-foreground: 240 3% 44%;
-        --accent: 240 6% 90%;
-        --accent-foreground: 240 3% 12%;
-        --destructive: 3 100% 59%;
+        --secondary: 212 26% 91%;
+        --secondary-foreground: 212 59% 11%;
+        --muted: 212 26% 91%;
+        --muted-foreground: 212 24% 35%;
+        --accent: 212 26% 89%;
+        --accent-foreground: 212 59% 11%;
+        --destructive: 3 68% 44%;
         --destructive-foreground: 0 0% 100%;
-        --border: 240 6% 86%;
-        --input: 240 6% 84%;
-        --ring: 211 100% 50%;
+        --border: 212 22% 84%;
+        --input: 212 20% 80%;
+        --ring: 212 59% 11%;
         --radius: 1rem;
 
-        --app-bg: #F2F2F7;
-        --glass: #FFFFFF;
-        --glass-strong: rgba(249, 249, 251, 0.82);
-        --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-        --hair: rgba(60, 60, 67, 0.14);
-        --soft: rgba(118, 118, 128, 0.10);
-        --txt-2: rgba(60, 60, 67, 0.6);
+        /* set from the time of day by ThemeContext */
+        --sky-top: #6b9acb;
+        --sky-mid: #8db4de;
+        --sky-low: #c3d1df;
+
+        --ink: #0b1a2b;
+        --txt-2: rgba(11, 26, 43, 0.74);
+        --hair: rgba(11, 26, 43, 0.13);
+        --soft: rgba(11, 26, 43, 0.07);
+        --acc: #0b1a2b;
+        --onacc: #ffffff;
+        --ok: #0f7440;
+        --warn: #985000;
+        --bad: #b3261e;
+        --track: rgba(11, 26, 43, 0.16);
+
+        --pane: rgba(255, 255, 255, 0.6);
+        --edge: rgba(255, 255, 255, 0.75);
+        --shade: 0 20px 44px -22px rgba(16, 44, 84, 0.5);
+        --button: rgba(255, 255, 255, 0.55);
+        --thumb: #ffffff;
+        --lens: rgba(255, 255, 255, 0.88);
+        --lens-shade: 0 6px 16px -6px rgba(16, 44, 84, 0.45), inset 0 0 0 0.5px rgba(11, 26, 43, 0.06);
+        --bar-veil: rgba(226, 232, 238, 0.34);
+        --veil: rgba(236, 241, 247, 0.62);
+
+        --glass: rgba(255, 255, 255, 0.66);
+        --glass-strong: rgba(255, 255, 255, 0.92);
+        --glass-border: rgba(255, 255, 255, 0.8);
+        --sheet: #f4f7fa;
     }
 
     .dark {
-        --background: 0 0% 0%;
-        --foreground: 240 11% 96%;
-        --card: 240 3% 11%;
-        --card-foreground: 240 11% 96%;
-        --popover: 240 3% 11%;
-        --popover-foreground: 240 11% 96%;
-        --primary: 211 100% 55%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 230 12% 16%;
-        --secondary-foreground: 240 11% 96%;
-        --muted: 230 12% 16%;
-        --muted-foreground: 240 4% 62%;
-        --accent: 230 12% 18%;
-        --accent-foreground: 240 11% 96%;
-        --destructive: 3 100% 61%;
-        --destructive-foreground: 0 0% 100%;
-        --border: 230 10% 18%;
-        --input: 230 10% 22%;
-        --ring: 211 100% 55%;
+        --background: 224 30% 11%;
+        --foreground: 230 50% 98%;
+        --card: 224 28% 14%;
+        --card-foreground: 230 50% 98%;
+        --popover: 224 28% 15%;
+        --popover-foreground: 230 50% 98%;
+        --primary: 32 100% 68%;
+        --primary-foreground: 25 55% 9%;
+        --secondary: 224 22% 20%;
+        --secondary-foreground: 230 50% 98%;
+        --muted: 224 22% 20%;
+        --muted-foreground: 226 20% 76%;
+        --accent: 224 22% 23%;
+        --accent-foreground: 230 50% 98%;
+        --destructive: 4 90% 70%;
+        --destructive-foreground: 25 55% 9%;
+        --border: 224 18% 26%;
+        --input: 224 18% 32%;
+        --ring: 32 100% 68%;
 
-        --app-bg: #000000;
-        --glass: #1C1C1E;
-        --glass-strong: rgba(22, 22, 24, 0.8);
-        --glass-shadow: none;
-        --hair: rgba(84, 84, 88, 0.5);
-        --soft: rgba(118, 118, 128, 0.2);
-        --txt-2: rgba(235, 235, 245, 0.6);
+        --ink: #f6f7fc;
+        --txt-2: rgba(238, 241, 253, 0.78);
+        --hair: rgba(255, 255, 255, 0.14);
+        --soft: rgba(255, 255, 255, 0.09);
+        --acc: #ffb45c;
+        --onacc: #22140a;
+        --ok: #4be08d;
+        --warn: #ffb45c;
+        --bad: #ff8d83;
+        --track: rgba(255, 255, 255, 0.2);
+
+        --pane: rgba(19, 24, 40, 0.52);
+        --edge: rgba(255, 255, 255, 0.17);
+        --shade: 0 24px 50px -20px rgba(0, 0, 0, 0.65);
+        --button: rgba(255, 255, 255, 0.1);
+        --thumb: #3a3350;
+        --lens: rgba(255, 255, 255, 0.17);
+        --lens-shade: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        --bar-veil: rgba(8, 12, 22, 0.66);
+        --veil: rgba(9, 13, 25, 0.6);
+
+        --glass: rgba(20, 25, 42, 0.62);
+        --glass-strong: rgba(24, 30, 48, 0.94);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --sheet: #171d2e;
     }
 
     * {
         @apply border-border;
     }
 
+    html { color-scheme: light; }
+    html.dark { color-scheme: dark; }
     html, body {
-        background: var(--app-bg);
+        background: var(--sky-mid);
     }
 
     body {
-        @apply text-foreground;
+        color: var(--ink);
         margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
+        font-family: "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
         letter-spacing: -0.01em;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -84,8 +141,9 @@
     }
 
     ::selection {
-        background: rgba(10, 132, 255, 0.3);
+        background: color-mix(in srgb, var(--acc) 30%, transparent);
     }
+    :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 }
 
 @layer components {
@@ -95,37 +153,16 @@
     .hair { border-color: var(--hair); }
     .bg-soft { background: var(--soft); }
 
-    .glass, .glass-strong { position: relative; }
-    .glass { background: var(--glass); box-shadow: var(--glass-shadow); }
+    .glass, .glass-strong { position: relative; border: 1px solid var(--glass-border); }
+    .glass { background: var(--glass); }
     .glass-strong {
-        background: var(--glass-strong);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        backdrop-filter: blur(20px) saturate(180%);
+        background: var(--pane);
+        -webkit-backdrop-filter: blur(22px) saturate(170%);
+        backdrop-filter: blur(22px) saturate(170%);
     }
+    [role="dialog"].glass { position: fixed; background: var(--sheet); grid-template-columns: minmax(0, 1fr); }
 
-    .liquid {
-        background: rgba(255, 255, 255, 0.58);
-        -webkit-backdrop-filter: blur(22px) saturate(200%) brightness(1.04);
-        backdrop-filter: blur(22px) saturate(200%) brightness(1.04);
-        border: 1px solid rgba(255, 255, 255, 0.7);
-        box-shadow: 0 10px 34px -8px rgba(20, 20, 40, 0.22), 0 2px 6px rgba(0, 0, 0, 0.05),
-            inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
-    }
-    .dark .liquid {
-        background: rgba(38, 38, 42, 0.55);
-        border-color: rgba(255, 255, 255, 0.12);
-        box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
-    }
-    .liquid-lens {
-        background: rgba(10, 132, 255, 0.12);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 0.5px rgba(10, 132, 255, 0.18);
-    }
-    .dark .liquid-lens {
-        background: rgba(255, 255, 255, 0.12);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    }
-
-        .fade-up { animation: fade-up .35s ease-out both; }
+    .fade-up { animation: fade-up .35s ease-out both; }
 
     .field {
         @apply h-11 rounded-xl px-3.5 text-sm outline-none w-full;
@@ -133,7 +170,8 @@
         border: 1px solid transparent;
         transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
     }
-    .field:focus { border-color: #0A84FF; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.12); }
+    .field::placeholder, textarea::placeholder { color: var(--txt-2); opacity: .85; }
+    .field:focus { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 16%, transparent); }
 
     .md p { margin: 0 0 .6em; }
     .md p:last-child { margin-bottom: 0; }

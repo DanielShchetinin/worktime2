@@ -19,7 +19,7 @@ const CalcSummary = ({ calc }) => (
   <div className="rounded-2xl bg-soft border hair p-4 flex flex-wrap items-center gap-x-6 gap-y-2" data-testid="entry-calc-summary">
     <div><Label>Часы</Label><div className="num font-semibold mt-1">{hrs(calc.worked_hours || calc.leave_hours)}</div></div>
     <div><Label>Засчитано</Label><div className="num font-semibold mt-1">{hrs(calc.credited_hours)}</div></div>
-    <div><Label>Брутто</Label><div className="num font-semibold mt-1 text-[#0A84FF]">{money2(calc.gross)}</div></div>
+    <div><Label>Брутто</Label><div className="num font-semibold mt-1 text-acc">{money2(calc.gross)}</div></div>
     <div className="flex gap-1 flex-wrap">{Object.keys(calc.breakdown || {}).map((r) => <RateBadge key={r} rate={r} />)}</div>
   </div>
 );
@@ -67,7 +67,7 @@ export const EntryDialog = ({ date, open, onOpenChange }) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="glass !rounded-[20px] max-w-2xl w-[calc(100vw-1.5rem)] max-h-[90vh] overflow-y-auto p-5 sm:p-7 border-0" data-testid="entry-dialog">
         <DialogHeader className="text-left">
-          <DialogTitle className="font-display text-2xl font-semibold capitalize">{date && dateLong(date)}</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-semibold">{date && dateLong(date)}</DialogTitle>
           <DialogDescription className="txt-2">Отметьте день, время и особые условия</DialogDescription>
         </DialogHeader>
         {!f ? (
@@ -75,7 +75,7 @@ export const EntryDialog = ({ date, open, onOpenChange }) => {
         ) : (
           <div className="space-y-6">
             {data?.holiday && (
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#FF9500] bg-[#FF9500]/10 rounded-2xl px-4 py-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-warn bg-warn-soft rounded-2xl px-4 py-3">
                 <PartyPopper size={16} /> {data.holiday.name}
                 {data.holiday.day_off && <span className="text-xs txt-2 font-medium">· нерабочий</span>}
               </div>
@@ -105,7 +105,7 @@ export const EntryDialog = ({ date, open, onOpenChange }) => {
                   <Label>Время работы</Label>
                   <div className="flex gap-1.5">
                     {PRESETS.map(([a, b]) => (
-                      <button key={a + b} onClick={() => set("segments", [{ start: a, end: b, rate: null }])} className="num text-[11px] px-2.5 py-1 rounded-full bg-soft border hair hover:border-[#0A84FF]" data-testid={`preset-${a}-${b}`}>{a}–{b}</button>
+                      <button key={a + b} onClick={() => set("segments", [{ start: a, end: b, rate: null }])} className="num text-[11px] px-2.5 py-1 rounded-full bg-soft border hair hover:border-acc" data-testid={`preset-${a}-${b}`}>{a}–{b}</button>
                     ))}
                   </div>
                 </div>
@@ -118,9 +118,9 @@ export const EntryDialog = ({ date, open, onOpenChange }) => {
                 <div>
                   <Label className="mb-2">Бонус к засчитанному времени</Label>
                   <div className="flex flex-wrap gap-1.5 items-center">
-                    <button onClick={() => set("bonus_pct", null)} className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${f.bonus_pct === null ? "bg-[#0A84FF] text-white border-transparent" : "bg-soft hair"}`} data-testid="bonus-default">По категории{t.bonus_pct ? ` (+${t.bonus_pct}%)` : ""}</button>
+                    <button onClick={() => set("bonus_pct", null)} className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${f.bonus_pct === null ? "bg-acc text-onacc border-transparent" : "bg-soft hair"}`} data-testid="bonus-default">По категории{t.bonus_pct ? ` (+${t.bonus_pct}%)` : ""}</button>
                     {BONUS_CHIPS.map((b) => (
-                      <button key={b} onClick={() => set("bonus_pct", b)} className={`num text-xs font-semibold px-3 py-1.5 rounded-full border ${Number(f.bonus_pct) === b && f.bonus_pct !== null ? "bg-[#0A84FF] text-white border-transparent" : "bg-soft hair"}`} data-testid={`bonus-${b}`}>+{b}%</button>
+                      <button key={b} onClick={() => set("bonus_pct", b)} className={`num text-xs font-semibold px-3 py-1.5 rounded-full border ${Number(f.bonus_pct) === b && f.bonus_pct !== null ? "bg-acc text-onacc border-transparent" : "bg-soft hair"}`} data-testid={`bonus-${b}`}>+{b}%</button>
                     ))}
                     <input type="number" className="field num !h-8 !w-20 !text-xs" placeholder="свой %" value={f.bonus_pct ?? ""} onChange={(e) => set("bonus_pct", e.target.value)} data-testid="entry-bonus-input" />
                   </div>
@@ -139,11 +139,11 @@ export const EntryDialog = ({ date, open, onOpenChange }) => {
 
             <div className="flex items-center gap-2 pt-2">
               {data?.entry && (
-                <button onClick={remove} className="h-12 px-4 rounded-full text-sm font-semibold text-[#FF453A] hover:bg-[#FF453A]/10 flex items-center gap-2" data-testid="entry-delete-button"><Trash2 size={16} /> Удалить</button>
+                <button onClick={remove} className="h-12 px-2 sm:px-4 rounded-full text-sm font-semibold text-bad hover:bg-bad-soft flex items-center gap-2" data-testid="entry-delete-button"><Trash2 size={16} className="hidden min-[380px]:block" /> Удалить</button>
               )}
               <div className="flex-1" />
-              <button onClick={() => onOpenChange(false)} className="h-12 px-5 rounded-full text-sm font-semibold bg-soft border hair" data-testid="entry-cancel-button">Отмена</button>
-              <button onClick={save} disabled={busy} className="h-12 px-7 rounded-full text-sm font-semibold bg-[#0A84FF] text-white active:scale-95 transition-transform disabled:opacity-50" data-testid="entry-save-button">Сохранить</button>
+              <button onClick={() => onOpenChange(false)} className="h-12 px-3.5 sm:px-5 rounded-full text-sm font-semibold bg-soft border hair" data-testid="entry-cancel-button">Отмена</button>
+              <button onClick={save} disabled={busy} className="h-12 px-5 sm:px-7 rounded-full text-sm font-semibold bg-acc text-onacc active:scale-95 transition-transform disabled:opacity-50" data-testid="entry-save-button">Сохранить</button>
             </div>
           </div>
         )}

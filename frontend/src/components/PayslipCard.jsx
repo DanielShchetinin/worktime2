@@ -23,9 +23,9 @@ const fmt = (k, v) => (k === "hours" ? hrs(v) : money2(v));
 const DEDUCTIONS = ["income_tax", "social", "pension"];
 const Diff = ({ r }) => {
   const small = r.key === "hours" ? Math.abs(r.diff) < 0.1 : Math.abs(r.diff) < 1;
-  if (small) return <span className="text-[#34C759]">совпадает</span>;
+  if (small) return <span className="text-ok">совпадает</span>;
   const good = DEDUCTIONS.includes(r.key) ? r.diff < 0 : r.diff > 0;
-  return <span className={good ? "text-[#34C759]" : "text-[#FF3B30]"}>{r.diff > 0 ? "+" : "−"}{fmt(r.key, Math.abs(r.diff))}</span>;
+  return <span className={good ? "text-ok" : "text-bad"}>{r.diff > 0 ? "+" : "−"}{fmt(r.key, Math.abs(r.diff))}</span>;
 };
 
 const ScanButton = ({ onResult, className = "", children, testId = "payslip-scan-button" }) => {
@@ -93,8 +93,8 @@ const PayslipDialog = ({ open, onOpenChange, month, slip, prefill }) => {
           <DialogTitle className="text-2xl font-bold">Тлуш за {monthTitle(month).toLowerCase()}</DialogTitle>
           <DialogDescription className="txt-2">Сфотографируйте листок или перепишите суммы — обязательно только брутто</DialogDescription>
         </DialogHeader>
-        <ScanButton onResult={apply} testId="payslip-dialog-scan" className="h-11 rounded-[12px] bg-soft text-[#0A84FF] text-sm font-semibold flex items-center justify-center gap-2">Сфотографировать или загрузить PDF</ScanButton>
-        {scannedMonth && <div className="text-[13px] text-[#FF9500]" data-testid="payslip-month-warning">На листке указан месяц {monthTitle(scannedMonth).toLowerCase()} — проверьте, что выбран нужный месяц.</div>}
+        <ScanButton onResult={apply} testId="payslip-dialog-scan" className="h-11 rounded-[12px] bg-soft text-acc text-sm font-semibold flex items-center justify-center gap-2">Сфотографировать или загрузить PDF</ScanButton>
+        {scannedMonth && <div className="text-[13px] text-warn" data-testid="payslip-month-warning">На листке указан месяц {monthTitle(scannedMonth).toLowerCase()} — проверьте, что выбран нужный месяц.</div>}
         <div className="grid grid-cols-2 gap-3">
           {FIELDS.map(([k, l]) => (
             <div key={k} className={k === "gross" || k === "net" ? "" : ""}>
@@ -105,9 +105,9 @@ const PayslipDialog = ({ open, onOpenChange, month, slip, prefill }) => {
           <div className="col-span-2"><Label className="mb-2">Комментарий</Label><input className="field" value={f.comment || ""} onChange={(e) => setF((p) => ({ ...p, comment: e.target.value }))} data-testid="payslip-comment-input" /></div>
         </div>
         <div className="flex gap-2 pt-2">
-          {slip && <button onClick={remove} className="h-11 px-4 rounded-full text-sm font-semibold text-[#FF3B30]" data-testid="payslip-delete-button">Удалить</button>}
+          {slip && <button onClick={remove} className="h-11 px-4 rounded-full text-sm font-semibold text-bad" data-testid="payslip-delete-button">Удалить</button>}
           <div className="flex-1" />
-          <button onClick={save} disabled={f.gross === "" || f.gross === undefined} className="h-11 px-6 rounded-full bg-[#0A84FF] text-white text-sm font-semibold disabled:opacity-50" data-testid="payslip-save-button">Сохранить</button>
+          <button onClick={save} disabled={f.gross === "" || f.gross === undefined} className="h-11 px-6 rounded-full bg-acc text-onacc text-sm font-semibold disabled:opacity-50" data-testid="payslip-save-button">Сохранить</button>
         </div>
       </DialogContent>
     </Dialog>
@@ -131,22 +131,22 @@ export const PayslipCard = ({ month, stats, className = "" }) => {
     <GlassCard className={`p-6 ${className}`} data-testid="payslip-card">
       <div className="flex items-center justify-between">
         <Label>Сверка с зарплатой</Label>
-        {slip && <button onClick={() => openWith(null)} className="text-sm font-semibold text-[#0A84FF] flex items-center gap-1" data-testid="payslip-edit-button"><Pencil size={14} /> Изменить</button>}
+        {slip && <button onClick={() => openWith(null)} className="text-sm font-semibold text-acc flex items-center gap-1" data-testid="payslip-edit-button"><Pencil size={14} /> Изменить</button>}
       </div>
       {!slip ? (
         <div className="py-6 flex flex-col items-center text-center">
-          <div className="w-12 h-12 rounded-[14px] bg-soft grid place-items-center text-[#0A84FF] mb-3"><Receipt size={22} /></div>
+          <div className="w-12 h-12 rounded-[14px] bg-soft grid place-items-center text-acc mb-3"><Receipt size={22} /></div>
           <div className="text-[17px] font-semibold">Внесите данные из тлуша</div>
           <p className="text-[13px] txt-2 mt-1 max-w-sm">Сфотографируйте тлуш — цифры заполнятся сами. Сравню фактическую зарплату с расчётом.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <ScanButton onResult={openWith} className="h-11 px-5 rounded-[12px] bg-[#0A84FF] text-white text-sm font-semibold flex items-center gap-2 active:opacity-70">Сфотографировать</ScanButton>
-            <button onClick={() => openWith(null)} className="h-11 px-5 rounded-[12px] bg-soft text-[#0A84FF] text-sm font-semibold active:opacity-70" data-testid="payslip-add-button">Ввести вручную</button>
+            <ScanButton onResult={openWith} className="h-11 px-5 rounded-[12px] bg-acc text-onacc text-sm font-semibold flex items-center gap-2 active:opacity-70">Сфотографировать</ScanButton>
+            <button onClick={() => openWith(null)} className="h-11 px-5 rounded-[12px] bg-soft text-acc text-sm font-semibold active:opacity-70" data-testid="payslip-add-button">Ввести вручную</button>
           </div>
         </div>
       ) : (
         <>
-          <div className={`mt-4 flex items-start gap-3 rounded-[14px] p-4 ${ok ? "bg-[#34C759]/10" : "bg-[#FF9500]/10"}`} data-testid="payslip-verdict">
-            {ok ? <CheckCircle2 size={20} className="text-[#34C759] shrink-0 mt-0.5" /> : <AlertTriangle size={20} className="text-[#FF9500] shrink-0 mt-0.5" />}
+          <div className={`mt-4 flex items-start gap-3 rounded-[14px] p-4 ${ok ? "bg-ok-soft" : "bg-warn-soft"}`} data-testid="payslip-verdict">
+            {ok ? <CheckCircle2 size={20} className="text-ok shrink-0 mt-0.5" /> : <AlertTriangle size={20} className="text-warn shrink-0 mt-0.5" />}
             <div className="text-[15px]">
               {ok ? `${main.label} совпадает с расчётом` : main.diff < 0 ? <>Выплачено на <b className="num">{money2(Math.abs(main.diff))}</b> меньше расчёта ({main.label.toLowerCase()}). Стоит проверить часы и ставки.</> : <>Выплачено на <b className="num">{money2(main.diff)}</b> больше расчёта ({main.label.toLowerCase()}).</>}
             </div>
@@ -173,7 +173,7 @@ export const PayslipCard = ({ month, stats, className = "" }) => {
 };
 
 const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${money2(Math.abs(v))}`;
-const diffColor = (v) => (Math.abs(v) < 1 ? "text-[#34C759]" : v > 0 ? "text-[#34C759]" : "text-[#FF3B30]");
+const diffColor = (v) => (Math.abs(v) < 1 ? "text-ok" : v > 0 ? "text-ok" : "text-bad");
 
 const SumTile = ({ label, t, testId }) => (
   <div className="rounded-[14px] bg-soft p-4" data-testid={testId}>
@@ -195,8 +195,8 @@ export const PayslipYearSummary = ({ year }) => {
         <p className="text-[15px] txt-2 mt-3">Пока нет внесённых тлушей. Внесите их в режиме «Месяц» — здесь появится итог недоплат и переплат за год.</p>
       ) : (
         <>
-          <div className={`mt-4 flex items-start gap-3 rounded-[14px] p-4 ${Math.abs(main.diff) < 1 ? "bg-[#34C759]/10" : main.diff < 0 ? "bg-[#FF3B30]/10" : "bg-[#34C759]/10"}`} data-testid="payslip-year-verdict">
-            {Math.abs(main.diff) < 1 || main.diff > 0 ? <CheckCircle2 size={20} className="text-[#34C759] shrink-0 mt-0.5" /> : <AlertTriangle size={20} className="text-[#FF3B30] shrink-0 mt-0.5" />}
+          <div className={`mt-4 flex items-start gap-3 rounded-[14px] p-4 ${Math.abs(main.diff) < 1 ? "bg-ok-soft" : main.diff < 0 ? "bg-bad-soft" : "bg-ok-soft"}`} data-testid="payslip-year-verdict">
+            {Math.abs(main.diff) < 1 || main.diff > 0 ? <CheckCircle2 size={20} className="text-ok shrink-0 mt-0.5" /> : <AlertTriangle size={20} className="text-bad shrink-0 mt-0.5" />}
             <div className="text-[15px]">
               {Math.abs(main.diff) < 1 ? <>За год выплаты совпадают с расчётом ({totals.net ? "нетто" : "брутто"}).</> : main.diff < 0
                 ? <>За год вам <b>недоплатили</b> примерно <b className="num">{money2(Math.abs(main.diff))}</b> ({totals.net ? "нетто" : "брутто"}). Стоит поговорить с бухгалтерией.</>

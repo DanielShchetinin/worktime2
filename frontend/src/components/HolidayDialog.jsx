@@ -75,9 +75,9 @@ export const HolidayDialog = ({ open, onOpenChange, holiday, date: initialDate }
               <div><Label className="mb-2">Норма, ч</Label><input type="number" step="0.5" className="field num" value={f.norm_hours} onChange={(e) => set("norm_hours", e.target.value)} placeholder="напр. 4" data-testid="holiday-norm-input" /></div>
             </div>
             <div className="flex gap-2 pt-2">
-              {holiday && <button onClick={remove} className="h-11 px-4 rounded-full text-sm font-semibold text-[#FF453A] hover:bg-[#FF453A]/10" data-testid="holiday-delete-button">Убрать</button>}
+              {holiday && <button onClick={remove} className="h-11 px-4 rounded-full text-sm font-semibold text-bad hover:bg-bad-soft" data-testid="holiday-delete-button">Убрать</button>}
               <div className="flex-1" />
-              <button onClick={save} disabled={!f.date || !f.name} className="h-11 px-6 rounded-full text-sm font-semibold bg-[#0A84FF] text-white disabled:opacity-50" data-testid="holiday-save-button">Сохранить</button>
+              <button onClick={save} disabled={!f.date || !f.name} className="h-11 px-6 rounded-full text-sm font-semibold bg-acc text-onacc disabled:opacity-50" data-testid="holiday-save-button">Сохранить</button>
             </div>
           </div>
         )}

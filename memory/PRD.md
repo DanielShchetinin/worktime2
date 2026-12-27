@@ -26,6 +26,7 @@
 - ИИ-ассистент (Claude) меняет настройки/праздники/записи
 - iOS-style redesign (system font, flat cards, translucent bars)
 - Iteration 4: payslip comparison («Сверка с зарплатой»: ручной ввод тлуша, сравнение расчёт/факт, в годовом списке, в PDF/Excel, AI-tools set_payslip/compare_payslip); mobile nav redesigned as floating liquid-glass capsule tab bar + round assistant button PDF + Excel; PWA (manifest, icons, service worker, iPhone home screen); shift reminders (web push VAPID + cron */15 `/api/cron/reminders` + in-app banners); Israeli sick law (1st day 0%, 2–3 50%, 4+ 100%, toggle); voice input to assistant (whisper-1); chat sessions are no longer stored on server (sessionStorage only, «Новый чат»)
+- Redesign «Живое небо» (2026-12), заменяет iOS-стиль и design_guidelines.json: на главной фото города во весь экран, свет меняется по часам (`frontend/src/scene`), смена — путь солнца (после нормы — луна), одно крупное число, стеклянная карточка с линией смены; акцент чёрный днём и янтарный вечером; шрифт Onest лежит в `frontend/src/assets/fonts`. Цвета только через токены из `index.css` (acc, ok, warn, bad, ink, txt-2), не через hex. Логика состояний смены — `frontend/src/lib/shift.js` (тесты рядом). Тема: по времени суток / светлая / тёмная. Кольца, 14-дневный график и карточка ИИ с главной убраны
 
 ## Backlog
 - P1: несколько работодателей/проектов
